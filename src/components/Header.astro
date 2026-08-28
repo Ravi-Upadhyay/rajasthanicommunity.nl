@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/rcn-icon-mark.png';
+---
+<header class="bg-secondary text-offwhite">
+  <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+    <a href="/" class="flex items-center gap-2 text-lg font-semibold">
+      <Image src={logo} alt="Rajasthani Community NL logo" width={40} height={40} class="rounded-full" />
+      Rajasthani Community NL
+    </a>
+    <nav>
+      <ul class="flex gap-6 text-sm font-medium">
+        <li><a href="/" class="hover:text-highlight">Home</a></li>
+        <li><a href="/events" class="hover:text-highlight">Events</a></li>
+        <li><a href="/connect" class="hover:text-highlight">Connect With Us</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

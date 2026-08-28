@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RcnCommunicationCopyFactory from '../factories/RcnCommunicationCopyFactory.ts';
+
+const { connect } = RcnCommunicationCopyFactory.create();
+
+// Placeholder handles — replace with the real links before launch.
+const socials = [
+  { name: 'Instagram', url: '#', handle: '@rajasthanicommunitynl (TBC)' },
+  { name: 'Facebook', url: '#', handle: 'Rajasthani Community NL (TBC)' },
+  { name: 'WhatsApp', url: '#', handle: 'Community Group (TBC)' },
+];
+---
+<BaseLayout pageTitle={connect.title} pageDescription={connect.description}>
+  <section class="mx-auto max-w-5xl px-4 py-12">
+    <h1 class="text-3xl font-bold text-primary">Connect With Us</h1>
+    <p class="mt-4">Follow Rajasthani Community NL across our social channels.</p>
+    <ul class="mt-8 space-y-4">
+      {socials.map((s) => (
+        <li>
+          <a href={s.url} class="text-lg font-medium text-secondary hover:text-accent">{s.name}</a>
+          <span class="ml-2 text-sm text-deepcharcoal/70">{s.handle}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

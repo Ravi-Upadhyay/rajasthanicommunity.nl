@@ -1,0 +1,24 @@
+/*
+ * main.css
+ * Tailwind imports + CSS custom properties for the RCN palette.
+ * Single theme for MVP — see project_instructions.md §3.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer theme {
+  :root {
+    --color-primary: #FF6E00;
+    --color-secondary: #084CAB;
+    --color-accent: #EB1F63;
+    --color-highlight: #FFB300;
+    --color-tertiary: #2A5C24;
+    --color-offwhite: #F4E3C3;
+    --color-deepcharcoal: #372F2F;
+  }
+}
+
+body {
+  font-family: system-ui, sans-serif;
+}
