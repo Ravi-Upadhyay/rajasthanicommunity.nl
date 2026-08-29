@@ -52,12 +52,12 @@ const communityLinks = global.communityLinks;
   {variant === 'full' ? (
     /* ---------- Full footer: logo/org info | Pages | Reach us ---------- */
     <div class="mx-auto max-w-6xl px-6 py-10 md:px-11">
-      <div class="grid gap-8 md:grid-cols-3">
-        <div class="flex items-center gap-3">
-          <Image src={logo} alt="Rajasthani Community NL logo" width={32} height={32} class="h-8 w-8 rounded-full" />
-          <p class="text-sm leading-tight">
-            <span class="block font-semibold text-white">{global.orgName}</span>
-            {/* <span class="block text-offwhite/60">{global.orgLegal}</span> */}
+      <div class="grid gap-8 md:grid-cols-3 md:items-start">
+        <div class="flex items-center gap-5 self-center">
+          <Image src={logo} alt="Rajasthani Community NL logo" width={90} height={90} class="h-20 w-20 rounded-full ring-1 ring-white/10 md:h-24 md:w-24" />
+          <p class="max-w-[12.5rem] text-[1.05rem] leading-[1.1] md:max-w-[13.5rem] md:text-[1.3rem]">
+            <span class="block font-semibold text-white">Rajasthani Community</span>
+            <span class="block font-semibold text-white">Netherlands</span>
           </p>
         </div>
 

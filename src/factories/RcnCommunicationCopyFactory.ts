@@ -125,7 +125,7 @@ class RcnCommunicationCopyFactory {
             // Shared across Header/Footer — org identity, not page-specific copy.
             global: {
                 orgName: 'Rajasthani Community Netherlands',
-                orgLegal: 'Stichting RCN · KvK 00000000', // TODO: replace with the real KvK number before launch
+                orgLegal: '', // TODO: replace with the real KvK number before launch
                 email: emailAddress,
                 communityLinks,
             },

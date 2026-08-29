@@ -50,7 +50,8 @@ const { name, platform, handle, description, stat, ctaLabel, url, borderClass } 
   <p class="text-sm font-semibold text-secondary">{handle}</p>
   <p class="mt-2 text-sm text-deepcharcoal/80">{description}</p>
   <div class="mt-4 flex items-center justify-between gap-3">
-    {stat && <span class="text-[11px] font-bold tracking-wide text-deepcharcoal/50">{stat}</span>}
+    <!-- TODO: Later update stats or write something to automatically take latest data -->
+    <!-- {stat && <span class="text-[11px] font-bold tracking-wide text-deepcharcoal/50">{stat}</span>} --> 
     <a href={url} class="ml-auto text-sm font-bold text-secondary hover:text-accent">{ctaLabel}</a>
   </div>
 </div>
