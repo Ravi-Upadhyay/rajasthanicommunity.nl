@@ -1,0 +1,28 @@
+---
+/**
+ * EventDateBadge.astro
+ * --------------------------------------------------------------------------
+ * The bold orange "SAT / 15 / AUG 2027" block used to call out the
+ * featured event in NextEventCard.astro. Takes a plain JS `Date` (already
+ * parsed by Astro's content-collection Zod schema — see content.config.ts)
+ * and formats it with `toLocaleDateString`, so nothing here is hardcoded:
+ * the weekday, day and month all come from whatever date the event's
+ * markdown frontmatter declares.
+ *
+ * Used by: NextEventCard.astro.
+ */
+interface Props {
+  date: Date;
+}
+const { date } = Astro.props;
+
+// Intl date formatting docs: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleDateString
+const weekday = date.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
+const day = date.getDate();
+const monthYear = date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }).toUpperCase();
+---
+<div class="flex w-20 shrink-0 flex-col items-center rounded-lg bg-primary px-3 py-3 text-center text-white">
+  <span class="text-[10px] font-bold tracking-wider">{weekday}</span>
+  <span class="font-display text-3xl font-extrabold leading-none">{day}</span>
+  <span class="text-[10px] font-bold tracking-wider">{monthYear}</span>
+</div>

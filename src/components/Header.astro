@@ -1,19 +1,129 @@
 ---
+/**
+ * Header.astro
+ * --------------------------------------------------------------------------
+ * Site-wide header: logo + wordmark, primary nav, "Next event" CTA, and the
+ * festive ribbon stripe. Rendered once by BaseLayout.astro, so it appears
+ * identically on every page — the only thing that changes per page is
+ * which nav link is highlighted as "active".
+ *
+ * Two nav layouts share the same `navItems` array so they can never drift
+ * out of sync with each other:
+ *   - a horizontal <nav> visible from the `md` breakpoint up
+ *   - a collapsible <nav id="rcn-mobile-menu"> below `md`, toggled by the
+ *     hamburger <button>. No framework needed for this — a few lines of
+ *     plain JS at the bottom of the file (Astro <script> docs:
+ *     https://docs.astro.build/en/guides/client-side-scripts/).
+ */
 import { Image } from 'astro:assets';
-import logo from '../assets/images/rcn-icon-mark.png';
+import logo from '../assets/images/rcn_logo_without_background.png';
+
+// Single source of truth for both the desktop and mobile nav lists below.
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/events', label: 'Events' },
+  { href: '/connect', label: 'Connect With Us' },
+];
+
+// Astro.url gives the current request's URL on every render (works for
+// both dev and the static build, since each page is rendered separately).
+// Docs: https://docs.astro.build/en/reference/api-reference/#astrourl
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string) {
+  // "/" needs an exact match (otherwise it would "start with" every path);
+  // every other link just needs to prefix-match, so /events/foo still
+  // highlights "Events".
+  return href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+}
 ---
-<header class="bg-secondary text-offwhite">
-  <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-    <a href="/" class="flex items-center gap-2 text-lg font-semibold">
-      <Image src={logo} alt="Rajasthani Community NL logo" width={40} height={40} class="rounded-full" />
-      Rajasthani Community NL
+<header class="bg-secondary">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5 md:px-11">
+
+    <!-- Logo + two-line wordmark -->
+    <a href="/" class="flex items-center gap-3">
+      <Image src={logo} alt="Rajasthani Community NL logo" width={40} height={40} class="h-10 w-10 rounded-full" />
+      <span class="leading-tight">
+        <span class="block text-sm font-bold tracking-wide text-white">RAJASTHANI COMMUNITY</span>
+        <span class="block text-xs font-semibold tracking-widest text-highlight">NETHERLANDS</span>
+      </span>
     </a>
-    <nav>
-      <ul class="flex gap-6 text-sm font-medium">
-        <li><a href="/" class="hover:text-highlight">Home</a></li>
-        <li><a href="/events" class="hover:text-highlight">Events</a></li>
-        <li><a href="/connect" class="hover:text-highlight">Connect With Us</a></li>
-      </ul>
+
+    <!-- Desktop nav (hidden below md, see the mobile <nav> further down) -->
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Primary">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'text-sm font-semibold text-white/80 hover:text-highlight',
+            // class:list docs: https://docs.astro.build/en/reference/directives-reference/#classlist
+            // — the object form conditionally applies the underline classes
+            // only when this link matches the current page.
+            { 'text-white underline decoration-2 underline-offset-8': isActive(item.href) },
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href="/events"
+        class="rounded-full bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-accent"
+      >
+        Next event →
+      </a>
     </nav>
+
+    <!-- Hamburger button — only visible below md, toggles #rcn-mobile-menu -->
+    <button
+      id="rcn-menu-toggle"
+      type="button"
+      class="text-white md:hidden"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="rcn-mobile-menu"
+    >
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+      </svg>
+    </button>
   </div>
+
+  <!-- Mobile nav panel: starts hidden, JS below toggles `hidden` <-> `flex` -->
+  <nav id="rcn-mobile-menu" class="hidden flex-col gap-1 bg-secondary px-6 pb-4 md:hidden" aria-label="Primary">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={[
+          'rounded px-2 py-2 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white',
+          { 'text-white': isActive(item.href) },
+        ]}
+      >
+        {item.label}
+      </a>
+    ))}
+    <a href="/events" class="mt-2 rounded-full bg-primary px-5 py-2 text-center text-sm font-bold text-white">
+      Next event →
+    </a>
+  </nav>
+
+  <!-- Festive bunting stripe — see .rcn-ribbon in src/styles/main.css -->
+  <div class="rcn-ribbon"></div>
 </header>
+
+<script>
+  // Plain vanilla JS, no framework — matches this project's "no Lit / web
+  // components" decision (project_instructions.md §3). Astro's <script>
+  // tags are bundled and run client-side automatically; no `client:*`
+  // directive is needed since this isn't a UI framework component.
+  const toggle = document.getElementById('rcn-menu-toggle');
+  const menu = document.getElementById('rcn-mobile-menu');
+
+  toggle?.addEventListener('click', () => {
+    // Tailwind's `hidden` utility is `display: none`; toggling it against
+    // `flex` (the mobile <nav>'s open state) shows/hides the panel.
+    const isOpen = menu?.classList.toggle('flex');
+    menu?.classList.toggle('hidden');
+    // Keep the button's accessible state in sync with what's on screen.
+    toggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+  });
+</script>

@@ -1,0 +1,39 @@
+---
+/**
+ * SocialCard.astro
+ * --------------------------------------------------------------------------
+ * One tile in the Connect page's social-links grid (Instagram, Facebook,
+ * YouTube, LinkedIn, Email). Purely presentational — all the actual
+ * content (handles, follower counts, URLs) is passed in as props from
+ * src/pages/connect.astro, so this component has zero knowledge of RCN's
+ * real social accounts. That keeps content changes (a new handle, a
+ * corrected follower count) a one-line edit in connect.astro, not a dig
+ * through markup.
+ *
+ * `borderClass` picks the platform's top-border accent color — passed in
+ * rather than hardcoded here so each card can use a different palette
+ * color (see connect.astro for the Instagram→accent, Facebook→secondary,
+ * etc. mapping).
+ *
+ * Used by: src/pages/connect.astro (one per social platform).
+ */
+interface Props {
+  name: string;
+  handle: string;
+  description: string;
+  stat?: string;
+  ctaLabel: string;
+  url: string;
+  borderClass: string;
+}
+const { name, handle, description, stat, ctaLabel, url, borderClass } = Astro.props;
+---
+<div class:list={['rounded-xl border border-deepcharcoal/10 border-t-4 bg-white p-5', borderClass]}>
+  <h3 class="font-display text-lg font-bold text-deepcharcoal">{name}</h3>
+  <p class="text-sm font-semibold text-secondary">{handle}</p>
+  <p class="mt-2 text-sm text-deepcharcoal/80">{description}</p>
+  <div class="mt-4 flex items-center justify-between">
+    {stat && <span class="text-[11px] font-bold tracking-wide text-deepcharcoal/50">{stat}</span>}
+    <a href={url} class="ml-auto text-sm font-bold text-secondary hover:text-accent">{ctaLabel}</a>
+  </div>
+</div>

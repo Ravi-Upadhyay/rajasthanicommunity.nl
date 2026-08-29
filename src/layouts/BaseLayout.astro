@@ -1,15 +1,33 @@
 ---
 /**
  * BaseLayout.astro
- * Main layout wrapping every page with the header and footer.
+ * --------------------------------------------------------------------------
+ * The single HTML shell every page renders through. It owns everything a
+ * page can't sensibly own itself: the <head>, the Header/Footer chrome,
+ * and the Google Fonts used site-wide. Pages only supply their own
+ * content via the default <slot />, plus two optional props.
+ *
+ * Astro layouts docs: https://docs.astro.build/en/basics/layouts/
+ * Astro props docs:   https://docs.astro.build/en/basics/astro-components/#component-props
+ *
+ * Usage from a page:
+ *   <BaseLayout pageTitle="Events | RCN" pageDescription="..." footerVariant="full">
+ *     <p>page content goes in the default slot</p>
+ *   </BaseLayout>
  */
 import '../styles/main.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
+// Astro.props gives us whatever the calling page passed as attributes.
+// Defaults here mean a page can omit pageTitle/pageDescription entirely
+// and still get a sane fallback (used by 404s, dev pages, etc.).
 const {
   pageTitle = 'Rajasthani Community NL',
   pageDescription = 'A community for Rajasthanis living in the Netherlands',
+  // 'full' footer (logo + Pages + Reach us) is Home-only; every other page
+  // gets the compact 'simple' footer. See Footer.astro for both layouts.
+  footerVariant = 'simple',
 } = Astro.props;
 ---
 
@@ -20,16 +38,38 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={pageDescription} />
     <meta name="theme-color" content="#FF6E00" />
+
+    <!--
+      Google Fonts: preconnect first (opens the connection early), then the
+      stylesheet that actually declares the @font-face rules. Only the
+      weights we use are requested (Karla 400/700, Playfair Display
+      600/800, Tiro Devanagari Hindi's single weight) to keep the request
+      small. Matching Tailwind names are set up in tailwind.config.ts
+      (font-sans / font-display / font-devanagari).
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Karla:wght@400;700&family=Playfair+Display:wght@600;800&family=Tiro+Devanagari+Hindi&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- PWA manifest + install icons — see public/site.webmanifest -->
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
     <title>{pageTitle}</title>
   </head>
   <body class="bg-offwhite text-deepcharcoal">
     <Header />
+
+    <!-- Page-specific content is injected here. Astro slots docs:
+         https://docs.astro.build/en/basics/astro-components/#slots -->
     <slot />
-    <Footer />
+
+    <Footer variant={footerVariant} />
   </body>
 </html>

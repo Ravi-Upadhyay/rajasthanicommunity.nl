@@ -1,22 +1,89 @@
 ---
+/**
+ * index.astro — Home page
+ * --------------------------------------------------------------------------
+ * Route: /  (Astro's file-based routing turns this filename into that URL —
+ * docs: https://docs.astro.build/en/basics/astro-pages/)
+ *
+ * Two sections, matching the mockup's "1b — Home" artboard:
+ *   1. Hero: eyebrow + heading + body + two CTAs, with a jharokha-arch
+ *      photo placeholder alongside.
+ *   2. The next upcoming event, via the shared NextEventCard component
+ *      (same component the Events page uses for consistency).
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NextEventCard from '../components/NextEventCard.astro';
 import RcnCommunicationCopyFactory from '../factories/RcnCommunicationCopyFactory.ts';
+import heroImage from '../assets/images/cultural_dancer_rajasthan.jpg';
 
 const { home } = RcnCommunicationCopyFactory.create();
+// The heading has embedded \n line breaks (see the factory) — split it so
+// each line can be its own block-level <span> and wrap independently.
+const headingLines = home.heading.split('\n');
+
+// Pull every event, sort oldest → newest, then find the first one that
+// hasn't happened yet. This is the SAME logic events.astro uses to pick
+// its featured event, so Home and Events always agree on "what's next".
+const allEvents = (await getCollection('events')).sort((a, b) => {
+  const aStart = new Date((a.data as { startsAt?: Date | string }).startsAt ?? a.data.date).valueOf();
+  const bStart = new Date((b.data as { startsAt?: Date | string }).startsAt ?? b.data.date).valueOf();
+  return aStart - bStart;
+});
+const now = new Date();
+const nextEvent = allEvents.find((event) => new Date((event.data as { startsAt?: Date | string }).startsAt ?? event.data.date) >= now);
 ---
-<BaseLayout pageTitle={home.title} pageDescription={home.description}>
-  <section class="mx-auto max-w-5xl px-4 py-16 text-center">
-    <h1 class="text-4xl font-bold text-primary">Welcome to Rajasthani Community NL</h1>
-    <p class="mt-4 text-lg">
-      Connecting Rajasthanis across the Netherlands through culture, events, and community.
-    </p>
-    <div class="mt-8 flex justify-center gap-4">
-      <a href="/events" class="rounded-md bg-primary px-5 py-2 font-medium text-offwhite hover:bg-accent">
-        See Upcoming Events
-      </a>
-      <a href="/connect" class="rounded-md border border-secondary px-5 py-2 font-medium text-secondary hover:bg-secondary hover:text-offwhite">
-        Connect With Us
-      </a>
+<BaseLayout pageTitle={home.title} pageDescription={home.description} footerVariant="full">
+
+  <!-- ============================== Hero ============================== -->
+  <section class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-2 md:items-center md:px-11 md:py-20">
+
+    <!-- Left: eyebrow, heading, body copy, CTAs, stats line -->
+    <div>
+      <p class="font-devanagari text-lg text-accent">{home.eyebrow}</p>
+
+      <h1 class="mt-2 font-display text-4xl font-extrabold leading-[1.05] text-deepcharcoal md:text-5xl">
+        {headingLines.map((line) => (
+          <span class="block">{line}</span>
+        ))}
+      </h1>
+
+      <p class="mt-5 max-w-md text-base text-deepcharcoal/80">{home.body}</p>
+
+      <div class="mt-6 flex flex-wrap gap-4">
+        <a href="/events" class="rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-accent">
+          {home.primaryCta}
+        </a>
+        <a
+          href="/connect"
+          class="rounded-full border-2 border-secondary px-6 py-3 text-sm font-bold text-secondary hover:bg-secondary hover:text-white"
+        >
+          {home.secondaryCta}
+        </a>
+      </div>
+
+      <p class="mt-8 text-xs font-semibold uppercase tracking-wider text-deepcharcoal/50">{home.stats}</p>
+    </div>
+
+    <!-- Right: hero image kept inside a fixed aspect-ratio frame so it stays
+         responsive without stretching or distorting the composition. -->
+    <div class="relative mx-auto aspect-[620/860] w-full max-w-sm overflow-hidden rounded-t-[999px] rounded-b-xl bg-offwhite/40">
+      <Image
+        src={heroImage}
+        alt="Rajasthani cultural dancer"
+        width={620}
+        height={860}
+        sizes="(max-width: 768px) 100vw, 40vw"
+        class="h-full w-full object-contain object-center"
+      />
     </div>
   </section>
+
+  <!-- ========================= Next event callout ======================= -->
+  {nextEvent && (
+    <section class="mx-auto max-w-6xl px-6 pb-16 md:px-11">
+      <NextEventCard event={nextEvent} />
+    </section>
+  )}
 </BaseLayout>

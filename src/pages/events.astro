@@ -1,45 +1,102 @@
 ---
+/**
+ * events.astro — Events page
+ * --------------------------------------------------------------------------
+ * Route: /events
+ *
+ * Three sections, matching the mockup's "1d — Events" artboard:
+ *   1. The next upcoming event, via the shared NextEventCard (same
+ *      component Home uses).
+ *   2. A timeline of every OTHER upcoming event (EventTimelineRow), with
+ *      the featured one repeated at the top with the "next" (orange) dot,
+ *      exactly like the mockup.
+ *   3. A simple "Past" list (PastEventRow) for events that already happened.
+ *
+ * All the grouping/sorting below runs on the client-agnostic `Date` object
+ * Astro already parsed from each event's frontmatter (see
+ * content.config.ts) — no string-date parsing here.
+ */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NextEventCard from '../components/NextEventCard.astro';
+import EventTimelineRow from '../components/EventTimelineRow.astro';
+import PastEventRow from '../components/PastEventRow.astro';
 import RcnCommunicationCopyFactory from '../factories/RcnCommunicationCopyFactory.ts';
 
 const { events: eventsCopy } = RcnCommunicationCopyFactory.create();
 
-const allEvents = (await getCollection('events')).sort(
-  (a, b) => a.data.date.valueOf() - b.data.date.valueOf()
-);
+// Every event, oldest → newest.
+const allEvents = (await getCollection('events')).sort((a, b) => {
+  const aStart = new Date((a.data as { startsAt?: Date | string }).startsAt ?? a.data.date).valueOf();
+  const bStart = new Date((b.data as { startsAt?: Date | string }).startsAt ?? b.data.date).valueOf();
+  return aStart - bStart;
+});
 const now = new Date();
-const nextEvent = allEvents.find((event) => event.data.date >= now);
+
+// Split into upcoming (ascending, soonest first) and past (descending,
+// most recent first — so "last thing that happened" leads the Past list).
+const upcoming = allEvents.filter((e) => new Date((e.data as { startsAt?: Date | string }).startsAt ?? e.data.date) >= now);
+const past = allEvents
+  .filter((e) => new Date((e.data as { startsAt?: Date | string }).startsAt ?? e.data.date) < now)
+  .sort((a, b) => {
+    const aStart = new Date((a.data as { startsAt?: Date | string }).startsAt ?? a.data.date).valueOf();
+    const bStart = new Date((b.data as { startsAt?: Date | string }).startsAt ?? b.data.date).valueOf();
+    return bStart - aStart;
+  });
+
+const nextEvent = upcoming[0];
+const upcomingYear = nextEvent ? new Date((nextEvent.data as { startsAt?: Date | string }).startsAt ?? nextEvent.data.date).getFullYear() : new Date().getFullYear();
+const pastYear = past[0] ? new Date((past[0].data as { startsAt?: Date | string }).startsAt ?? past[0].data.date).getFullYear() : null;
 ---
 <BaseLayout pageTitle={eventsCopy.title} pageDescription={eventsCopy.description}>
-  <section class="mx-auto max-w-5xl px-4 py-12">
-    <h1 class="text-3xl font-bold text-primary">Events</h1>
+  <section class="mx-auto max-w-6xl px-6 py-12 md:px-11">
 
+    <!-- ============================ Page intro ========================== -->
+    <p class="font-devanagari text-lg text-accent">{eventsCopy.eyebrow}</p>
+    <h1 class="mt-1 font-display text-4xl font-extrabold text-deepcharcoal">{eventsCopy.heading}</h1>
+    <p class="mt-3 max-w-xl text-deepcharcoal/70">{eventsCopy.body}</p>
+
+    <!-- ========================= Next event callout ====================== -->
     {nextEvent && (
-      <div class="mt-6 rounded-lg border-2 border-accent bg-highlight/10 p-6">
-        <p class="text-sm font-semibold uppercase text-accent">Next Event</p>
-        <h2 class="text-2xl font-bold">{nextEvent.data.title}</h2>
-        <p class="mt-1 text-sm">
-          {nextEvent.data.date.toDateString()}
-          {nextEvent.data.time && ` · ${nextEvent.data.time}`}
-        </p>
-        <p class="mt-1 text-sm">{nextEvent.data.location}</p>
-        <p class="mt-3">{nextEvent.data.description}</p>
+      <div class="mt-8">
+        <NextEventCard event={nextEvent} />
       </div>
     )}
 
-    <ul class="mt-10 space-y-6">
-      {allEvents.map((event) => (
-        <li class="border-b border-secondary/20 pb-6">
-          <h3 class="text-xl font-semibold">{event.data.title}</h3>
-          <p class="text-sm text-secondary">
-            {event.data.date.toDateString()}
-            {event.data.time && ` · ${event.data.time}`}
-            {' — '}{event.data.location}
-          </p>
-          <p class="mt-2">{event.data.description}</p>
-        </li>
-      ))}
-    </ul>
+    <!-- ============================= Timeline ============================ -->
+    {upcoming.length > 0 && (
+      <div class="mt-12">
+        <div class="mb-4 flex items-baseline justify-between border-b border-deepcharcoal/10 pb-2">
+          <span class="font-display text-lg font-bold text-deepcharcoal">{upcomingYear}</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-deepcharcoal/50">
+            {upcoming.length} events
+          </span>
+        </div>
+
+        <!-- border-l-2 on the <ol> is the vertical "rail" each row's dot
+             (in EventTimelineRow.astro) is centered on. -->
+        <ol class="ml-1.5 border-l-2 border-deepcharcoal/10">
+          {upcoming.map((event, i) => (
+            <EventTimelineRow event={event} isNext={i === 0} />
+          ))}
+        </ol>
+      </div>
+    )}
+
+    <!-- =============================== Past =============================== -->
+    {past.length > 0 && (
+      <div class="mt-12">
+        <div class="mb-2 flex items-baseline gap-2 border-b border-deepcharcoal/10 pb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-deepcharcoal/50">
+            {pastYear} · {eventsCopy.pastHeading}
+          </span>
+        </div>
+        <ul>
+          {past.map((event) => (
+            <PastEventRow event={event} />
+          ))}
+        </ul>
+      </div>
+    )}
   </section>
 </BaseLayout>

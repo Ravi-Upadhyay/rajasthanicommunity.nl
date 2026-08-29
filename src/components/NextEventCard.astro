@@ -1,0 +1,64 @@
+---
+/**
+ * NextEventCard.astro
+ * --------------------------------------------------------------------------
+ * The dark "next event" callout card. It's the SAME component on both
+ * pages that use it:
+ *   - Home    (src/pages/index.astro)   — under the hero
+ *   - Events  (src/pages/events.astro)  — above the full timeline
+ *
+ * It takes one whole content-collection entry as a prop rather than
+ * individual fields, so both call sites can just do:
+ *   <NextEventCard event={nextEvent} />
+ * — see either page for how `nextEvent` is picked (the earliest event
+ * whose date hasn't passed yet).
+ *
+ * Astro Content Collections docs:
+ * https://docs.astro.build/en/guides/content-collections/
+ */
+import type { CollectionEntry } from 'astro:content';
+import EventDateBadge from './EventDateBadge.astro';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+const { event } = Astro.props;
+const { data } = event; // `data` = the event's parsed, type-checked frontmatter
+const eventDate = new Date((data as { startsAt?: Date | string }).startsAt ?? data.date);
+---
+<div class="rounded-2xl bg-deepcharcoal p-6 text-offwhite md:p-8">
+  <div class="flex flex-col gap-6 md:flex-row md:items-center">
+    <EventDateBadge date={eventDate} />
+
+    <div class="flex-1">
+      <span class="inline-block rounded bg-accent px-3 py-1 text-[10px] font-bold tracking-wider text-white">
+        NEXT EVENT
+      </span>
+
+      <h3 class="mt-2 font-display text-2xl font-bold text-white">
+        {data.title}
+        {/* Devanagari title is optional in the schema — only render the
+            " · देवनागरी" suffix when the event actually has one. */}
+        {data.titleDevanagari && <span class="font-devanagari text-accent"> · {data.titleDevanagari}</span>}
+      </h3>
+
+      <p class="mt-1 text-sm text-offwhite/80">{data.timeRange} · {data.venue}</p>
+      {data.parkingNote && <p class="text-sm text-offwhite/60">{data.parkingNote}</p>}
+      <p class="mt-2 text-sm text-offwhite/90">{data.description}</p>
+    </div>
+
+    <div class="shrink-0 text-center md:text-right">
+      <a
+        href={data.rsvpUrl}
+        class="inline-block rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-accent"
+      >
+        {/* Some events (e.g. ones without an open RSVP yet) only set a
+            rsvpUrl and skip rsvpCount — fall back to a plain "RSVP". */}
+        {data.rsvpCount !== undefined ? `RSVP — ${data.rsvpCount} going` : 'RSVP'}
+      </a>
+      {data.pricing && (
+        <p class="mt-2 text-[11px] font-semibold tracking-wide text-offwhite/60">{data.pricing}</p>
+      )}
+    </div>
+  </div>
+</div>

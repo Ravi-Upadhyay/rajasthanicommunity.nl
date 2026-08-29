@@ -1,0 +1,34 @@
+---
+/**
+ * TagPill.astro
+ * --------------------------------------------------------------------------
+ * Small tinted category badge used on event cards — e.g. FESTIVAL, FAMILY,
+ * OUTDOOR, FREE ENTRY, TICKETED. One tag in, one <span> out.
+ *
+ * Used by: EventTimelineRow.astro (one per event, in a row).
+ *
+ * Color mapping was read directly off the mockup's computed styles (not
+ * guessed): each category gets a ~12% tint of one palette color as its
+ * background, and the full-strength color as its text. FREE ENTRY reuses
+ * `primary` but with a manually darkened text color, because full-strength
+ * orange text at 9px fails contrast — the mockup does the same darkening.
+ */
+interface Props {
+  tag: string;
+}
+const { tag } = Astro.props;
+
+const styles: Record<string, string> = {
+  FESTIVAL: 'bg-secondary/10 text-secondary',
+  FAMILY: 'bg-tertiary/[0.12] text-tertiary',
+  OUTDOOR: 'bg-tertiary/[0.12] text-tertiary',
+  'FREE ENTRY': 'bg-primary/[0.14] text-[#C25200]',
+  TICKETED: 'bg-accent/[0.12] text-accent',
+};
+// Any tag not in the map above (e.g. a new one added later) still renders
+// sensibly instead of breaking, using a neutral charcoal tint.
+const style = styles[tag] ?? 'bg-deepcharcoal/10 text-deepcharcoal';
+---
+<span class:list={['inline-block rounded px-2.5 py-1 text-[9px] font-bold tracking-wider', style]}>
+  {tag}
+</span>

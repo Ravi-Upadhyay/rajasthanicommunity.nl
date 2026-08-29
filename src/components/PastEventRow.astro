@@ -1,0 +1,42 @@
+---
+/**
+ * PastEventRow.astro
+ * --------------------------------------------------------------------------
+ * A single row in the Events page's "Past" list — deliberately much
+ * simpler than EventTimelineRow.astro (no rail dot, no tags, no RSVP):
+ * past events only need a date, a title, a short recap line, and a link.
+ *
+ * The recap line is assembled from whichever optional recap fields the
+ * event's frontmatter actually set (recapGuests / recapPhotos / recapNote —
+ * see content.config.ts) and joined with " · ", skipping any that are
+ * missing. That's what `recapBits.filter(Boolean)` is doing below.
+ *
+ * Used by: src/pages/events.astro (one per past event).
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+const { event } = Astro.props;
+const { data } = event;
+
+const day = data.date.getDate();
+const monthShort = data.date.toLocaleDateString('en-GB', { month: 'short' });
+
+// Build the recap line piece by piece, dropping anything undefined.
+const recapBits = [
+  data.venue,
+  data.recapGuests !== undefined ? `${data.recapGuests} guests` : null,
+  data.recapPhotos !== undefined ? `${data.recapPhotos} photos` : null,
+  data.recapNote,
+].filter(Boolean);
+---
+<li class="flex items-center justify-between gap-4 border-b border-deepcharcoal/10 py-4 last:border-0">
+  <div>
+    <p class="text-sm font-semibold text-deepcharcoal/50">{day} {monthShort}</p>
+    <p class="font-display font-bold text-deepcharcoal">{data.title}</p>
+    <p class="text-sm text-deepcharcoal/60">{recapBits.join(' · ')}</p>
+  </div>
+  <a href={data.recapUrl} class="shrink-0 text-sm font-bold text-secondary hover:text-accent">Recap →</a>
+</li>

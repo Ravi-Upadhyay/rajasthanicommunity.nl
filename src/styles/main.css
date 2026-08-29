@@ -1,12 +1,56 @@
-/*
- * main.css
- * Tailwind imports + CSS custom properties for the RCN palette.
- * Single theme for MVP — see project_instructions.md §3.
- */
+/* ==========================================================================
+   main.css
+   --------------------------------------------------------------------------
+   Global stylesheet for the RCN website. Loaded once, in BaseLayout.astro.
+
+   Structure of this file:
+     1. Tailwind's three layers        (framework — do not reorder)
+     2. Color tokens                   (CSS custom properties)
+     3. Base element styles            (unclassed HTML defaults)
+     4. One-off decorative utilities   (patterns Tailwind can't express)
+
+   Design source: design/color_palette.pdf + the Claude Design mockup
+   ("RCN Website Mockups"). See project_instructions.md §6 for the palette
+   brief and §7 for the "hats" process this site was built through.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. Tailwind layers
+   Astro docs: https://docs.astro.build/en/guides/styling/
+   Tailwind docs: https://tailwindcss.com/docs/functions-and-directives
+   - `base`      resets + element defaults (h1, p, a, etc.)
+   - `components` reusable multi-class patterns (unused here — we compose
+                  utilities directly in .astro templates instead)
+   - `utilities` the single-purpose classes (bg-primary, px-4, flex, ...)
+   -------------------------------------------------------------------------- */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+
+/* --------------------------------------------------------------------------
+   2. Color tokens
+   The same 7 colors exist in TWO places on purpose:
+     - here, as CSS custom properties  → for plain CSS below (e.g. the
+       ribbon gradient), and for any future dark-mode override (see §3 of
+       project_instructions.md — single theme for MVP, but the token
+       indirection means a `:root[data-theme="dark"]` block could redefine
+       these later without touching every component).
+     - in tailwind.config.ts           → so templates can use `bg-primary`,
+       `text-accent`, etc. Tailwind CANNOT read CSS custom properties for
+       its own color utilities, so the hex values are duplicated — keep
+       both files in sync if the palette ever changes.
+
+   Role guide (from the mockup's style-guide artboard):
+     primary      → CTAs, brand accents
+     secondary    → header, navigation, trust
+     accent       → badges, hover states
+     highlight    → secondary CTAs, small script/eyebrow text
+     tertiary     → success states, sparing use (WhatsApp card on Connect)
+     offwhite     → page background ("paper")
+     deepcharcoal → body text, footer background
+   -------------------------------------------------------------------------- */
 @layer theme {
   :root {
     --color-primary: #FF6E00;
@@ -19,6 +63,68 @@
   }
 }
 
+
+/* --------------------------------------------------------------------------
+   3. Base element styles + type scale reference
+   Astro loads Google Fonts via <link> tags in BaseLayout.astro (not
+   @font-face here) — see that file's <head> for the exact weights fetched.
+
+   TYPE SCALE — apply these with Tailwind utility classes in markup, do NOT
+   add new CSS classes for them. This comment is the map from "mockup role"
+   to "classes to type in the template":
+
+     Display H1   → font-display font-extrabold  (Playfair Display, 800)
+     Section H2   → font-display font-semibold    (Playfair Display, 600)
+     Devanagari   → font-devanagari                (Tiro Devanagari Hindi)
+                    used ONLY for greetings/event names, never body copy
+     Body copy    → font-sans (Karla 400 is the default; font-bold for 700)
+                    never below text-sm (14px) on real content — the
+                    mockup's rule is "never below 15px"
+
+   `font-sans`, `font-display`, `font-devanagari` are defined once in
+   tailwind.config.ts (theme.extend.fontFamily) — Tailwind docs:
+   https://tailwindcss.com/docs/font-family#customizing-your-theme
+   -------------------------------------------------------------------------- */
 body {
-  font-family: system-ui, sans-serif;
+  font-family: 'Karla', sans-serif; /* mirrors font-sans below; @tailwind base resets body's margin etc. */
+  font-size: 16px;
+  line-height: 1.625;
+  color: var(--color-deepcharcoal);
+  background-color: var(--color-offwhite);
+}
+
+
+/* --------------------------------------------------------------------------
+   4. One-off decorative utilities
+   Both patterns below are `repeating-linear-gradient`s — Tailwind has no
+   utility for repeating gradients, so these live here as plain CSS classes
+   and get applied alongside Tailwind classes in markup, e.g.
+   `<div class="rcn-ribbon">`. Everything else about these elements
+   (layout, spacing) is still handled with normal Tailwind utilities.
+   -------------------------------------------------------------------------- */
+
+/* The festive bunting stripe directly under the header on every page. */
+.rcn-ribbon {
+  height: 7px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-primary) 0px, var(--color-primary) 16px,
+    var(--color-highlight) 16px, var(--color-highlight) 32px,
+    var(--color-accent) 32px, var(--color-accent) 48px,
+    var(--color-tertiary) 48px, var(--color-tertiary) 64px
+  );
+}
+
+/* Diagonal-hatch fill for the Home hero's "jharokha arch" photo
+   placeholder — swap this out once a real community photo exists
+   (see HomeHero.astro / index.astro). */
+.rcn-arch-placeholder {
+  background-color: rgba(55, 47, 47, 0.03);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(55, 47, 47, 0.07) 0px,
+    rgba(55, 47, 47, 0.07) 2px,
+    transparent 2px,
+    transparent 14px
+  );
 }

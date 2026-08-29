@@ -1,27 +1,103 @@
 ---
+/**
+ * connect.astro — Connect With Us page
+ * --------------------------------------------------------------------------
+ * Route: /connect
+ *
+ * Three sections, matching the mockup's "1e — Connect With Us" artboard:
+ *   1. Page intro (eyebrow + heading + body).
+ *   2. Featured WhatsApp card — the community's primary channel, called
+ *      out on its own above the rest.
+ *   3. A grid of SocialCard tiles (Instagram/Facebook/YouTube/LinkedIn/
+ *      Email) plus one "Help us run it" volunteer card in the same grid.
+ *
+ * IMPORTANT — placeholder content:
+ * The `socials` array below has fabricated handles and follower counts
+ * (marked "(TBC)" / "(placeholder)" right in the copy so it's obvious in
+ * the rendered page too). Replace every url/handle/stat here with RCN's
+ * real accounts before this page goes live — see the TODOs.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialCard from '../components/SocialCard.astro';
 import RcnCommunicationCopyFactory from '../factories/RcnCommunicationCopyFactory.ts';
 
-const { connect } = RcnCommunicationCopyFactory.create();
+type ConnectPageData = {
+  title: string;
+  description: string;
+  eyebrow: string;
+  heading: string;
+  body: string;
+  whatsapp: {
+    label: string;
+    title: string;
+    detail: string;
+    cta: string;
+    url: string;
+  };
+  socials: Array<{
+    name: string;
+    handle: string;
+    description: string;
+    stat: string;
+    ctaLabel: string;
+    url: string;
+    borderClass: string;
+  }>;
+  volunteer: {
+    title: string;
+    detail: string;
+    cta: string;
+    url: string;
+  };
+};
 
-// Placeholder handles — replace with the real links before launch.
-const socials = [
-  { name: 'Instagram', url: '#', handle: '@rajasthanicommunitynl (TBC)' },
-  { name: 'Facebook', url: '#', handle: 'Rajasthani Community NL (TBC)' },
-  { name: 'WhatsApp', url: '#', handle: 'Community Group (TBC)' },
-];
+const { connect } = RcnCommunicationCopyFactory.create() as { connect: ConnectPageData };
+const socials = connect.socials;
 ---
 <BaseLayout pageTitle={connect.title} pageDescription={connect.description}>
-  <section class="mx-auto max-w-5xl px-4 py-12">
-    <h1 class="text-3xl font-bold text-primary">Connect With Us</h1>
-    <p class="mt-4">Follow Rajasthani Community NL across our social channels.</p>
-    <ul class="mt-8 space-y-4">
-      {socials.map((s) => (
-        <li>
-          <a href={s.url} class="text-lg font-medium text-secondary hover:text-accent">{s.name}</a>
-          <span class="ml-2 text-sm text-deepcharcoal/70">{s.handle}</span>
-        </li>
-      ))}
-    </ul>
+  <section class="mx-auto max-w-6xl px-6 py-12 md:px-11">
+
+    <!-- ============================ Page intro ========================== -->
+    <p class="font-devanagari text-lg text-accent">{connect.eyebrow}</p>
+    <h1 class="mt-1 font-display text-4xl font-extrabold text-deepcharcoal">{connect.heading}</h1>
+    <p class="mt-3 max-w-xl text-deepcharcoal/70">{connect.body}</p>
+
+    <!-- ====================== Featured WhatsApp card ===================== -->
+    <div class="mt-8 flex flex-col gap-4 rounded-2xl bg-tertiary p-6 text-white sm:flex-row sm:items-center sm:justify-between md:p-8">
+      <div>
+        <span class="text-[10px] font-bold tracking-wider text-white/70">{connect.whatsapp.label}</span>
+        <h2 class="mt-1 font-display text-2xl font-bold">{connect.whatsapp.title}</h2>
+        <p class="mt-1 text-sm text-white/80">{connect.whatsapp.detail}</p>
+      </div>
+      <a
+        href={connect.whatsapp.url}
+        class="shrink-0 self-start rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-accent sm:self-center"
+      >
+        {connect.whatsapp.cta}
+      </a>
+    </div>
+
+    <!-- ========================= Social links grid ======================= -->
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Spreading each `socials` entry as props: {...s} passes name,
+          handle, description, stat, ctaLabel, url and borderClass all at
+          once. Astro spread-props docs:
+          https://docs.astro.build/en/basics/astro-components/#component-props */}
+      {socials.map((s) => <SocialCard {...s} />)}
+
+      <!-- Volunteer card shares the same grid so it lines up as the 6th
+           tile, but it's simple enough to inline rather than making a
+           one-use component for it. -->
+      <div class="rounded-xl bg-deepcharcoal p-5 text-offwhite">
+        <h3 class="font-display text-lg font-bold text-white">{connect.volunteer.title}</h3>
+        <p class="mt-2 text-sm text-offwhite/80">{connect.volunteer.detail}</p>
+        <a href={connect.volunteer.url} class="mt-4 inline-block text-sm font-bold text-highlight hover:text-primary">
+          {connect.volunteer.cta}
+        </a>
+      </div>
+    </div>
+
+    <!-- Decorative closing rule, matches the mockup's pink bar above the footer -->
+    <div class="mt-10 h-1 rounded-full bg-accent"></div>
   </section>
 </BaseLayout>

@@ -1,0 +1,86 @@
+---
+/**
+ * EventTimelineRow.astro
+ * --------------------------------------------------------------------------
+ * One row in the Events page's upcoming-events timeline (src/pages/events.astro).
+ * The page renders these inside an <ol> with a left border acting as the
+ * connecting "rail" — this component only draws its own dot (positioned
+ * with a negative offset so it sits ON that border) plus its content card.
+ *
+ * `isNext` marks the very first upcoming row (i.e. the same event shown in
+ * NextEventCard above it) with the primary-orange dot/tint instead of the
+ * default secondary-blue, so the timeline visually agrees with the callout.
+ *
+ * Used by: src/pages/events.astro (one per upcoming event).
+ */
+import type { CollectionEntry } from 'astro:content';
+import TagPill from './TagPill.astro';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  isNext?: boolean;
+}
+const { event, isNext = false } = Astro.props;
+const { data } = event;
+const eventDate = new Date((data as { startsAt?: Date | string }).startsAt ?? data.date);
+
+const day = eventDate.getDate();
+const monthShort = eventDate.toLocaleDateString('en-GB', { month: 'short' });
+const weekday = eventDate.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
+---
+<li class="relative pb-8 pl-8 last:pb-0">
+  <!-- The rail dot. `-translate-x-1/2` centers it on the <ol>'s left
+       border regardless of the dot's own width. -->
+  <span
+    class:list={[
+      'absolute left-0 top-1.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-offwhite',
+      isNext ? 'bg-primary' : 'bg-secondary',
+    ]}
+  ></span>
+
+  <div
+    class:list={[
+      'flex flex-col gap-4 rounded-xl p-5 sm:flex-row sm:items-center sm:justify-between',
+      isNext ? 'bg-primary/10' : 'bg-white',
+    ]}
+  >
+    <div class="flex gap-4">
+      <!-- Compact date column (day + month, then weekday + time below) -->
+      <div class="w-14 shrink-0 text-center">
+        <p class="font-display text-2xl font-bold leading-none text-deepcharcoal">{day} {monthShort}</p>
+        <p class="mt-1 text-[10px] font-semibold tracking-wider text-deepcharcoal/50">
+          {weekday} · {data.timeRange}
+        </p>
+      </div>
+
+      <div>
+        <h3 class="font-display text-lg font-bold text-deepcharcoal">
+          {data.title}
+          {data.titleDevanagari && <span class="font-devanagari text-accent"> · {data.titleDevanagari}</span>}
+        </h3>
+        <p class="mt-1 text-sm text-deepcharcoal/70">{data.venue} · {data.description}</p>
+
+        {data.tags.length > 0 && (
+          <div class="mt-2 flex gap-2">
+            {data.tags.map((tag) => <TagPill tag={tag} />)}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- Events with an open RSVP (rsvpCount is set) get a solid "RSVP"
+         button; events that are announced but not yet open for RSVPs
+         (e.g. Community Picnic) get an outline "Details" link instead. -->
+    <a
+      href={data.rsvpUrl}
+      class:list={[
+        'shrink-0 self-start rounded-full px-5 py-2 text-sm font-bold sm:self-center',
+        data.rsvpCount !== undefined
+          ? 'bg-primary text-white hover:bg-accent'
+          : 'border-2 border-secondary text-secondary hover:bg-secondary hover:text-white',
+      ]}
+    >
+      {data.rsvpCount !== undefined ? 'RSVP' : 'Details'}
+    </a>
+  </div>
+</li>
