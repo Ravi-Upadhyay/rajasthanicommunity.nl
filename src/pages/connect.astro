@@ -21,37 +21,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialCard from '../components/SocialCard.astro';
 import RcnCommunicationCopyFactory from '../factories/RcnCommunicationCopyFactory.ts';
 
-type ConnectPageData = {
-  title: string;
-  description: string;
-  eyebrow: string;
-  heading: string;
-  body: string;
-  whatsapp: {
-    label: string;
-    title: string;
-    detail: string;
-    cta: string;
-    url: string;
-  };
-  socials: Array<{
-    name: string;
-    handle: string;
-    description: string;
-    stat: string;
-    ctaLabel: string;
-    url: string;
-    borderClass: string;
-  }>;
-  volunteer: {
-    title: string;
-    detail: string;
-    cta: string;
-    url: string;
-  };
-};
-
-const { connect } = RcnCommunicationCopyFactory.create() as { connect: ConnectPageData };
+const { connect } = RcnCommunicationCopyFactory.create();
 const socials = connect.socials;
 ---
 <BaseLayout pageTitle={connect.title} pageDescription={connect.description}>

@@ -50,8 +50,11 @@ type EventCopy = {
     pastHeading: string;
 };
 
+type SocialPlatform = 'whatsapp' | 'youtube' | 'instagram' | 'facebook' | 'email';
+
 type SocialCardCopy = {
     name: string;
+    platform: SocialPlatform;
     handle: string;
     description: string;
     stat: string;
@@ -152,20 +155,21 @@ class RcnCommunicationCopyFactory {
                 description: 'Follow and connect with the Rajasthani Community NL on social media.',
                 eyebrow: 'जुड़िए',
                 heading: 'Connect with us',
-                body: 'The WhatsApp community is where everything actually happens — event calls, carpools, flat leads, and someone always selling a bike. Everything else is where we post the photos.',
+                body: 'Welcome! Connection is the very first step to build a strong community. Find yourself at home, here.',
                 // The featured WhatsApp card (src/pages/connect.astro) reads
                 // from this nested object rather than flat fields, since it's
                 // one distinct "component" of copy (label + title + detail + CTA).
                 whatsapp: {
                     label: 'START HERE',
                     title: 'WhatsApp Community',
-                    detail: '4 announcement groups · 610 members · New to NL? Say hi in #newcomers.',
+                    detail: 'Multiple groups · 300+ members · New to NL? Say hi in #newcomers.',
                     cta: 'Join the community',
                     url: '#', // TODO: real WhatsApp invite link
                 },
                 socials: [
                     {
                         name: 'Instagram',
+                        platform: 'instagram',
                         handle: '@rajasthani_community_nl',
                         description: 'Reels from every event, story polls for the next one.',
                         stat: '2.4K followers',
@@ -175,6 +179,7 @@ class RcnCommunicationCopyFactory {
                     },
                     {
                         name: 'Facebook',
+                        platform: 'facebook',
                         handle: '/RajasthaniCommunityNL',
                         description: 'Event pages, RSVPs and the full photo albums.',
                         stat: '1.8K members',
@@ -184,15 +189,17 @@ class RcnCommunicationCopyFactory {
                     },
                     {
                         name: 'YouTube',
-                        handle: '@rcn.nl',
+                        platform: 'youtube',
+                        handle: '@RajasthaniCommunityNetherlands',
                         description: 'Full folk performances and Ghoomar tutorials.',
                         stat: '740 subscribers',
                         ctaLabel: 'Subscribe →',
-                        url: '#',
+                        url: 'https://www.youtube.com/@RajasthaniCommunityNetherlands',
                         borderClass: 'border-t-primary',
                     },
                     {
                         name: 'Email',
+                        platform: 'email',
                         handle: emailAddress,
                         description: 'Sponsorships, press, or anything that needs a paper trail.',
                         stat: 'Reply in ~2 days',
